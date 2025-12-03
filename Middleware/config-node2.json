@@ -1,0 +1,13 @@
+{
+  "nodeId": 2,
+  "host": "192.168.89.133",
+  "tcpPort": 5002,
+  "peers": [
+    { "id": 1, "host": "192.168.89.132", "tcpPort": 5001 },
+    { "id": 2, "host": "192.168.89.133", "tcpPort": 5002 },
+    { "id": 3, "host": "192.168.89.134", "tcpPort": 5003 }
+  ],
+  "dbFile": "./db.sqlite",
+  "schemaFile": "./schema.sql",
+  "initialLeader": null
+}
