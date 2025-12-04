@@ -1,3 +1,4 @@
+// node.ts
 import fs from "fs";
 import path from "path";
 import readline from "readline";
@@ -36,6 +37,34 @@ const rl = readline.createInterface({
   terminal: true
 });
 
+/* ============================================================
+   EXPORTAR LOGS A ARCHIVO
+   ============================================================ */
+function exportarLogs(db: DB, nodeId: number) {
+  try {
+    const rows = db.all("SELECT * FROM WAL_LOG ORDER BY id ASC");
+
+    const fileName = `logs-node${nodeId}.log`;
+    let contenido = `==== LOGS DEL NODO ${nodeId} ====\n\n`;
+
+    for (const row of rows) {
+      contenido += `ID: ${row.id}\n`;
+      contenido += `TIPO: ${row.op_type}\n`;
+      contenido += `FECHA: ${row.created_at}\n`;
+      contenido += `PAYLOAD:\n${row.payload}\n`;
+      contenido += "-----------------------------\n";
+    }
+
+    fs.writeFileSync(fileName, contenido, "utf8");
+    console.log(`\n✔ Logs exportados a: ${fileName}\n`);
+  } catch (err) {
+    console.error("❌ Error al exportar logs:", err);
+  }
+}
+
+/* ============================================================
+   MENÚ
+   ============================================================ */
 function showMenu() {
   console.log("\n===== SISTEMA DISTRIBUIDO DE EMERGENCIAS (Nodo " + config.nodeId + ") =====");
   console.log("1  - Crear visita");
@@ -54,6 +83,7 @@ function showMenu() {
   console.log("14 - Importar WAL desde carpeta (ej: ./outgoing_wal)");
   console.log("15 - Forzar elección de nuevo líder");
   console.log("16 - Ver líder actual");
+  console.log("17 - Exportar logs a archivo .log");
   console.log("0  - Salir");
 }
 
@@ -61,6 +91,9 @@ async function prompt(question: string) {
   return new Promise<string>((resolve) => rl.question(question, resolve));
 }
 
+/* ============================================================
+   LOOP PRINCIPAL
+   ============================================================ */
 async function loop() {
   showMenu();
   while (true) {
@@ -165,6 +198,11 @@ async function loop() {
 
       case "16": {
         console.log("Líder actual: ", node.getLeaderId());
+        break;
+      }
+
+      case "17": {
+        exportarLogs(db, config.nodeId);
         break;
       }
 
